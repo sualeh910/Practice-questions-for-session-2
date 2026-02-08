@@ -1,0 +1,207 @@
+import java.util.Scanner;
+
+public class GradeCalculator {
+    
+    // Method to calculate grade and grade points for one course
+    public static String[] calculateGrade(double marks) {
+        String grade;
+        double gradePoint;
+        
+        if (marks >= 90) {
+            grade = "A+";
+            gradePoint = 10.0;
+        } else if (marks >= 85) {
+            grade = "A";
+            gradePoint = 9.0;
+        } else if (marks >= 80) {
+            grade = "A-";
+            gradePoint = 8.5;
+        } else if (marks >= 75) {
+            grade = "B+";
+            gradePoint = 8.0;
+        } else if (marks >= 70) {
+            grade = "B";
+            gradePoint = 7.5;
+        } else if (marks >= 65) {
+            grade = "B-";
+            gradePoint = 7.0;
+        } else if (marks >= 60) {
+            grade = "C+";
+            gradePoint = 6.5;
+        } else if (marks >= 55) {
+            grade = "C";
+            gradePoint = 6.0;
+        } else if (marks >= 50) {
+            grade = "D";
+            gradePoint = 5.5;
+        } else {
+            grade = "F";
+            gradePoint = 0.0;
+        }
+        
+        String[] result = {grade, String.format("%.1f", gradePoint)};
+        return result;
+    }
+    
+    // Method to handle one semester
+    public static void oneSemester() {
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.println("\n=== SINGLE SEMESTER GRADE CALCULATOR ===");
+        System.out.print("Enter the number of courses in this semester: ");
+        int numCourses = scanner.nextInt();
+        
+        String[] courseNames = new String[numCourses];
+        double[] courseMarks = new double[numCourses];
+        String[] courseGrades = new String[numCourses];
+        double[] gradePoints = new double[numCourses];
+        
+        System.out.println("\nEnter details for each course:");
+        for (int i = 0; i < numCourses; i++) {
+            System.out.println("\n--- Course " + (i + 1) + " ---");
+            System.out.print("Enter course name: ");
+            scanner.nextLine(); // Clear buffer
+            courseNames[i] = scanner.nextLine();
+            
+            System.out.print("Enter marks obtained (0-100): ");
+            courseMarks[i] = scanner.nextDouble();
+            
+            // Validate marks
+            while (courseMarks[i] < 0 || courseMarks[i] > 100) {
+                System.out.print("Invalid marks! Enter between 0-100: ");
+                courseMarks[i] = scanner.nextDouble();
+            }
+            
+            // Calculate grade and grade point
+            String[] gradeInfo = calculateGrade(courseMarks[i]);
+            courseGrades[i] = gradeInfo[0];
+            gradePoints[i] = Double.parseDouble(gradeInfo[1]);
+        }
+        
+        // Display results
+        System.out.println("\n\n=== RESULT FOR SEMESTER ===");
+        System.out.println("------------------------------------------------");
+        System.out.printf("%-20s %-10s %-8s %-12s\n", "Course Name", "Marks", "Grade", "Grade Point");
+        System.out.println("------------------------------------------------");
+        
+        double totalGradePoints = 0;
+        for (int i = 0; i < numCourses; i++) {
+            System.out.printf("%-20s %-10.2f %-8s %-12.1f\n", 
+                courseNames[i], courseMarks[i], courseGrades[i], gradePoints[i]);
+            totalGradePoints += gradePoints[i];
+        }
+        
+        double sgpa = totalGradePoints / numCourses;
+        System.out.println("------------------------------------------------");
+        System.out.printf("SGPA for this semester: %.2f\n", sgpa);
+        
+        scanner.close();
+    }
+    
+    // Method to handle all 8 semesters
+    public static void allSemesters() {
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.println("\n=== COMPLETE 8 SEMESTERS GRADE CALCULATOR ===");
+        
+        // Arrays to store semester-wise data
+        double[] semesterSGPA = new double[8];
+        int totalCourses = 0;
+        
+        for (int semester = 1; semester <= 8; semester++) {
+            System.out.println("\n=== SEMESTER " + semester + " ===");
+            System.out.print("Enter number of courses in semester " + semester + ": ");
+            int numCourses = scanner.nextInt();
+            
+            totalCourses += numCourses;
+            double semesterTotalGradePoints = 0;
+            
+            System.out.println("Enter details for each course:");
+            for (int i = 0; i < numCourses; i++) {
+                System.out.println("\n--- Course " + (i + 1) + " ---");
+                System.out.print("Enter course name: ");
+                scanner.nextLine(); // Clear buffer
+                String courseName = scanner.nextLine();
+                
+                System.out.print("Enter marks obtained (0-100): ");
+                double marks = scanner.nextDouble();
+                
+                // Validate marks
+                while (marks < 0 || marks > 100) {
+                    System.out.print("Invalid marks! Enter between 0-100: ");
+                    marks = scanner.nextDouble();
+                }
+                
+                // Calculate grade and grade point
+                String[] gradeInfo = calculateGrade(marks);
+                String grade = gradeInfo[0];
+                double gradePoint = Double.parseDouble(gradeInfo[1]);
+                
+                // Display course result
+                System.out.printf("Grade: %s, Grade Point: %.1f\n", grade, gradePoint);
+                
+                semesterTotalGradePoints += gradePoint;
+            }
+            
+            // Calculate SGPA for this semester
+            semesterSGPA[semester - 1] = semesterTotalGradePoints / numCourses;
+            System.out.printf("\nSGPA for Semester %d: %.2f\n", semester, semesterSGPA[semester - 1]);
+        }
+        
+        // Calculate CGPA for all semesters
+        System.out.println("\n\n=== FINAL RESULT ===");
+        System.out.println("========================================");
+        System.out.println("Semester-wise SGPA:");
+        System.out.println("========================================");
+        
+        double totalSGPA = 0;
+        for (int i = 0; i < 8; i++) {
+            System.out.printf("Semester %d: %.2f\n", i + 1, semesterSGPA[i]);
+            totalSGPA += semesterSGPA[i];
+        }
+        
+        double cgpa = totalSGPA / 8;
+        System.out.println("========================================");
+        System.out.printf("Overall CGPA (8 Semesters): %.2f\n", cgpa);
+        
+        // Display final class
+        System.out.print("Final Class: ");
+        if (cgpa >= 9.0) {
+            System.out.println("First Class with Distinction");
+        } else if (cgpa >= 7.5) {
+            System.out.println("First Class");
+        } else if (cgpa >= 6.5) {
+            System.out.println("Second Class");
+        } else if (cgpa >= 5.5) {
+            System.out.println("Pass Class");
+        } else {
+            System.out.println("Needs Improvement");
+        }
+        
+        scanner.close();
+    }
+    
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.println("=== GRADE CALCULATOR ===");
+        System.out.println("1. Calculate for ONE semester");
+        System.out.println("2. Calculate for ALL 8 semesters");
+        System.out.print("Enter your choice (1 or 2): ");
+        
+        int choice = scanner.nextInt();
+        
+        switch (choice) {
+            case 1:
+                oneSemester();
+                break;
+            case 2:
+                allSemesters();
+                break;
+            default:
+                System.out.println("Invalid choice! Please enter 1 or 2.");
+        }
+        
+        System.out.println("\nThank you for using Grade Calculator!");
+    }
+}
